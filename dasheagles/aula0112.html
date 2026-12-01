@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Como Vender o Seu Projeto — Material de Apoio DashEagles</title>
+<meta name="description" content="Material de apoio da mentoria DashEagles: estrutura prática em 5 passos para vender o seu projeto (ou o do seu cliente), cobrando ou buscando aprovação interna.">
+
+<meta property="og:title" content="Como Vender o Seu Projeto — Material de Apoio DashEagles">
+<meta property="og:description" content="Estrutura prática em 5 passos para apresentar e vender o seu projeto — para um cliente, para o seu gestor ou para a sua próxima promoção.">
+<meta property="og:image" content="https://raw.githubusercontent.com/karenabecia/sites.karenabecia/main/imagens/favicon.png">
+<meta property="og:type" content="website">
+
+<link rel="icon" type="image/png" href="https://raw.githubusercontent.com/karenabecia/sites.karenabecia/main/imagens/favicon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+
+<style>
+  :root{
+    --laranja:#FF7000;
+    --verde:#57B95C;
+    --fundo:#F0F0F0;
+    --card:#FFFFFF;
+    --texto:#020617;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background:var(--fundo);
+    color:var(--texto);
+    font-family:'Poppins', sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  h1,h2,h3{
+    font-family:'Montserrat', sans-serif;
+    color:var(--texto);
+    line-height:1.25;
+  }
+
+  a{ color:var(--laranja); }
+
+  .wrap{
+    max-width:880px;
+    margin:0 auto;
+    padding:0 24px;
+  }
+
+  /* ---------- HEADER ---------- */
+  header.hero{
+    padding:64px 0 56px;
+    text-align:center;
+  }
+
+  .logo{
+    height:40px;
+    margin-bottom:40px;
+  }
+
+  .eyebrow{
+    display:inline-block;
+    background:#FFFFFF;
+    color:var(--laranja);
+    font-family:'Poppins', sans-serif;
+    font-weight:600;
+    font-size:13px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    padding:8px 18px;
+    border-radius:999px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.04);
+    margin-bottom:24px;
+  }
+
+  h1.titulo{
+    font-size:clamp(28px, 4.5vw, 44px);
+    font-weight:800;
+    max-width:720px;
+    margin:0 auto 20px;
+  }
+
+  h1.titulo span{ color:var(--laranja); }
+
+  .subtitulo{
+    font-size:18px;
+    color:var(--texto);
+    opacity:.75;
+    max-width:620px;
+    margin:0 auto;
+  }
+
+  /* ---------- INTRO ---------- */
+  .intro{
+    background:var(--card);
+    border-radius:20px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.04);
+    padding:32px 36px;
+    margin-bottom:56px;
+  }
+
+  .intro p{ font-size:16px; }
+  .intro p + p{ margin-top:14px; }
+
+  .intro strong{ color:var(--laranja); }
+
+  /* ---------- SEÇÃO TÍTULO ---------- */
+  .secao-titulo{
+    text-align:center;
+    margin-bottom:40px;
+  }
+
+  .secao-titulo h2{
+    font-size:clamp(24px, 3.5vw, 32px);
+    font-weight:700;
+    margin-bottom:10px;
+  }
+
+  .secao-titulo p{
+    opacity:.7;
+    max-width:560px;
+    margin:0 auto;
+  }
+
+  /* ---------- PASSOS ---------- */
+  .passos{
+    display:flex;
+    flex-direction:column;
+    gap:24px;
+    margin-bottom:64px;
+  }
+
+  .passo{
+    background:var(--card);
+    border-radius:20px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.04);
+    padding:32px;
+    display:flex;
+    gap:24px;
+    align-items:flex-start;
+    border-left:4px solid var(--laranja);
+  }
+
+  .passo.verde{ border-left-color:var(--verde); }
+
+  .passo-numero{
+    font-family:'Montserrat', sans-serif;
+    font-weight:800;
+    font-size:28px;
+    color:var(--laranja);
+    background:rgba(255,112,0,0.08);
+    min-width:56px;
+    height:56px;
+    border-radius:14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+  }
+
+  .passo.verde .passo-numero{
+    color:var(--verde);
+    background:rgba(87,185,92,0.1);
+  }
+
+  .passo-conteudo h3{
+    font-size:20px;
+    font-weight:700;
+    margin-bottom:6px;
+  }
+
+  .passo-tag{
+    display:inline-block;
+    font-size:12px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--verde);
+    margin-bottom:8px;
+  }
+
+  .passo.verde .passo-tag{ color:var(--laranja); }
+
+  .passo-conteudo p{ font-size:15px; opacity:.85; margin-bottom:12px; }
+
+  .passo-conteudo ul{
+    list-style:none;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+
+  .passo-conteudo li{
+    font-size:14.5px;
+    padding-left:22px;
+    position:relative;
+    opacity:.9;
+  }
+
+  .passo-conteudo li::before{
+    content:"→";
+    position:absolute;
+    left:0;
+    color:var(--laranja);
+    font-weight:700;
+  }
+
+  .passo.verde .passo-conteudo li::before{ color:var(--verde); }
+
+  /* ---------- CALLOUT ---------- */
+  .callout{
+    background:var(--texto);
+    color:#FFFFFF;
+    border-radius:20px;
+    padding:36px;
+    margin-bottom:64px;
+  }
+
+  .callout h2{
+    color:#FFFFFF;
+    font-size:22px;
+    margin-bottom:14px;
+  }
+
+  .callout p{ opacity:.85; margin-bottom:10px; font-size:15.5px; }
+
+  .callout .exemplos{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+    margin-top:20px;
+  }
+
+  .callout .exemplo{
+    background:rgba(255,255,255,0.08);
+    border-radius:14px;
+    padding:16px 18px;
+  }
+
+  .callout .exemplo strong{
+    display:block;
+    color:var(--laranja);
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    margin-bottom:6px;
+  }
+
+  @media (max-width:640px){
+    .callout .exemplos{ grid-template-columns:1fr; }
+  }
+
+  /* ---------- PRÓXIMO PASSO ---------- */
+  .proximo-passo{
+    text-align:center;
+    background:var(--card);
+    border-radius:20px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.04);
+    padding:40px 32px;
+    margin-bottom:56px;
+  }
+
+  .proximo-passo h2{
+    font-size:24px;
+    margin-bottom:12px;
+  }
+
+  .proximo-passo p{
+    opacity:.75;
+    max-width:520px;
+    margin:0 auto 24px;
+  }
+
+  .btn{
+    display:inline-block;
+    background:var(--verde);
+    color:#FFFFFF !important;
+    font-family:'Poppins', sans-serif;
+    font-weight:500;
+    font-size:15px;
+    padding:14px 32px;
+    border-radius:10px;
+    text-decoration:none;
+    border:none;
+    cursor:pointer;
+    transition:transform .2s ease-out;
+  }
+
+  .btn:focus-visible, a:focus-visible, button:focus-visible{
+    outline:3px solid var(--laranja);
+    outline-offset:2px;
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    text-align:center;
+    padding:32px 24px 48px;
+    font-size:13px;
+    color:var(--texto);
+    opacity:.5;
+  }
+
+  @media (max-width:640px){
+    .passo{ flex-direction:column; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+      animation-duration:0.01ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="hero">
+    <img class="logo" src="https://raw.githubusercontent.com/karenabecia/sites.karenabecia/refs/heads/main/imagens/logo-claro/escola.png" alt="Logo da Escola Karen Abecia" loading="lazy">
+    <span class="eyebrow">DashEagles · Material de Apoio</span>
+    <h1 class="titulo">Como vender o seu <span>projeto</span> (ou o projeto do seu cliente)</h1>
+    <p class="subtitulo">Um roteiro prático para apresentar o seu trabalho com segurança e conquistar um "sim" — seja de um cliente, do seu gestor ou de quem decide a sua próxima promoção.</p>
+  </header>
+
+  <section class="intro" data-aos="fade-up">
+    <p>Essa estrutura vai te acompanhar na prática durante a aula: você vai ver um projeto sendo apresentado do zero e depois vai aplicar o mesmo roteiro para vender o seu — ou o projeto do seu cliente.</p>
+    <p><strong>Vender não é só sobre cobrar um valor.</strong> Às vezes a venda é conseguir a aprovação do seu gestor, destravar orçamento internamente ou mostrar que você merece aquela promoção. O roteiro é o mesmo — só muda o que você está pedindo no final.</p>
+  </section>
+
+  <section class="secao-titulo" data-aos="fade-up">
+    <h2>A estrutura em 5 passos</h2>
+    <p>Siga essa ordem sempre. Pular uma etapa — principalmente falar de preço cedo demais — é o erro mais comum em qualquer negociação.</p>
+  </section>
+
+  <div class="passos">
+
+    <div class="passo" data-aos="fade-up" data-aos-delay="0">
+      <div class="passo-numero">01</div>
+      <div class="passo-conteudo">
+        <span class="passo-tag">Antes de falar, escute</span>
+        <h3>Entenda a necessidade</h3>
+        <p>Antes de apresentar qualquer solução, entenda de verdade o problema da outra pessoa. Pergunte, investigue o contexto e descubra o que já foi tentado antes de você chegar.</p>
+        <ul>
+          <li>Qual é a dor real por trás do pedido?</li>
+          <li>O que já foi tentado e não funcionou?</li>
+          <li>Como essa pessoa vai medir que deu certo?</li>
+          <li>Quem mais é afetado por essa decisão?</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="passo verde" data-aos="fade-up" data-aos-delay="100">
+      <div class="passo-numero">02</div>
+      <div class="passo-conteudo">
+        <span class="passo-tag">Antes de vender, conecte</span>
+        <h3>Conecte com a outra pessoa</h3>
+        <p>Gente compra de quem confia. Mostre que você entendeu o cenário dela antes de falar de solução — isso cria a confiança que sustenta toda a conversa daqui para a frente.</p>
+        <ul>
+          <li>Mostre que você entendeu a realidade e a rotina dela</li>
+          <li>Use a linguagem e o nível técnico que fazem sentido pra ela</li>
+          <li>Reforce que vocês estão do mesmo lado, buscando o mesmo resultado</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="passo" data-aos="fade-up" data-aos-delay="0">
+      <div class="passo-numero">03</div>
+      <div class="passo-conteudo">
+        <span class="passo-tag">Agora sim, apresente</span>
+        <h3>Apresente a solução</h3>
+        <p>Só agora você mostra o projeto — e sempre ligando cada parte dele à dor que você ouviu no passo 1. Nada de mostrar tudo que a ferramenta faz: mostre o que resolve o problema dela.</p>
+        <ul>
+          <li>Conecte cada funcionalidade a uma dor específica</li>
+          <li>Mostre o antes e o depois, não só a tela final</li>
+          <li>Seja objetivo: apresentação longa demais dilui o impacto</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="passo verde" data-aos="fade-up" data-aos-delay="100">
+      <div class="passo-numero">04</div>
+      <div class="passo-conteudo">
+        <span class="passo-tag">Antes do preço, o valor</span>
+        <h3>Ancore valor</h3>
+        <p>Antes de falar qualquer número, deixe claro o tamanho do que está sendo entregue. Tempo economizado, decisão mais rápida, risco reduzido, visibilidade ganha — é isso que faz o preço parecer justo depois.</p>
+        <ul>
+          <li>Traduza o resultado em tempo, dinheiro ou risco evitado</li>
+          <li>Compare com o custo de continuar sem a solução</li>
+          <li>Mostre o Efeito UAU que essa entrega gera para quem decide</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="passo" data-aos="fade-up" data-aos-delay="0">
+      <div class="passo-numero">05</div>
+      <div class="passo-conteudo">
+        <span class="passo-tag">Só agora, o número</span>
+        <h3>Fale o preço</h3>
+        <p>Com a necessidade entendida, a conexão feita e o valor ancorado, o preço deixa de ser o centro da conversa — ele vira só a confirmação de algo que já faz sentido.</p>
+        <ul>
+          <li>Fale o valor com segurança, sem se desculpar por ele</li>
+          <li>Apresente o número uma única vez e espere a resposta — não preencha o silêncio</li>
+          <li>Se não for sobre dinheiro, esse é o momento de fazer o seu pedido: orçamento, aprovação ou reconhecimento</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <section class="callout" data-aos="fade-up">
+    <h2>E quando não é para cobrar?</h2>
+    <p>A estrutura funciona igual quando o que você está vendendo é uma ideia, um projeto interno ou você mesmo. Só o passo 5 muda: no lugar do preço, entra o seu pedido.</p>
+    <div class="exemplos">
+      <div class="exemplo">
+        <strong>Aprovação do gestor</strong>
+        Troque "falar o preço" por "pedir o sinal verde": mostre o retorno esperado e peça a aprovação de forma direta.
+      </div>
+      <div class="exemplo">
+        <strong>Orçamento interno</strong>
+        Ancore o valor em tempo e dinheiro economizados pela empresa, depois peça o investimento necessário.
+      </div>
+      <div class="exemplo">
+        <strong>Uma promoção</strong>
+        Apresente os resultados que você já entregou como a "solução" e peça claramente o próximo passo na sua carreira.
+      </div>
+      <div class="exemplo">
+        <strong>Um novo cliente</strong>
+        Use o próprio projeto demonstrado em aula como prova do que você entrega — e feche com a proposta.
+      </div>
+    </div>
+  </section>
+
+  <section class="proximo-passo" data-aos="fade-up">
+    <h2>Seu próximo passo</h2>
+    <p>Pegue o seu projeto (ou o do seu cliente) e escreva, em uma frase cada, os 5 passos dessa estrutura aplicados a ele. Traga pronto para apresentar na aula ao vivo.</p>
+    <a class="btn" href="#">Acessar aula ao vivo</a>
+  </section>
+
+</div>
+
+<footer>
+  © Todos os direitos reservados para Escola Karen Abecia — 2026
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+<script>
+  if (window.AOS) {
+    AOS.init({ duration: 700, easing: 'ease-out-cubic', once: true, offset: 60 });
+  }
+</script>
+
+</body>
+</html>
