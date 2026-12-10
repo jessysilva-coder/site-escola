@@ -251,17 +251,17 @@ Implemente uma função de parsing defensiva que tente cada formato em sequênci
   <div class="wrap">
     <div class="section-label">7 · Exemplo prático · API como fonte de dados</div>
     <h2>Dashboard com dados de uma API pública</h2>
-    <div class="info-box"><div class="ico">🌐</div><p><strong>Um artefato ao vivo pode buscar dados de qualquer API pública direto, sem conector nem autenticação.</strong> O código do artefato faz a chamada, recebe os dados e atualiza o painel. Funciona para qualquer pessoa, sem liberação de TI.</p></div>
-    <p style="font-size:.86rem;color:var(--muted);line-height:1.7;margin-bottom:14px">No exemplo do Google Agenda, o Claude entrou na sua conta por um conector. Aqui, o artefato acessa APIs abertas, como portais de dados do governo, cotações e clima.</p>
+    <div class="info-box"><div class="ico">🌐</div><p><strong>Uma API pública entrega dados a qualquer página, sem conector nem autenticação.</strong> O painel faz a chamada, recebe os dados e monta os gráficos. Neste exercício, o painel vira um arquivo HTML que você abre no navegador, porque o artefato publicado no Claude não consegue consultar outros sites.</p></div>
+    <p style="font-size:.86rem;color:var(--muted);line-height:1.7;margin-bottom:14px">No exemplo do Google Agenda, o Claude entrou na sua conta por um conector. Aqui, o painel acessa APIs abertas, como portais de dados do governo, cotações e clima.</p>
     <div class="grid-3">
       <div class="card orange"><h3>API do IBGE</h3><ul><li>IPCA, PIB, população e índices regionais.</li><li>Dados oficiais do Brasil.</li><li><a href="https://servicodados.ibge.gov.br" target="_blank" rel="noopener">servicodados.ibge.gov.br</a></li></ul></div>
       <div class="card green"><h3>ExchangeRate API</h3><ul><li>Cotações em tempo real: dólar, euro e mais de 160 moedas.</li><li>Sem cadastro.</li><li><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">exchangerate-api.com</a></li></ul></div>
       <div class="card purple"><h3>Open-Meteo</h3><ul><li>Clima e previsão do tempo por coordenadas.</li><li>Gratuita e sem chave de API.</li><li><a href="https://open-meteo.com" target="_blank" rel="noopener">open-meteo.com</a></li></ul></div>
     </div>
     <div class="purple-note"><div class="ico">🔓</div><div><strong class="t">O que torna uma API "pública"</strong><p>Qualquer sistema pode consultá-la sem criar conta nem usar credenciais. Ela devolve os dados em JSON, um formato estruturado que o artefato transforma em gráficos e tabelas na hora.</p></div></div>
-    <h3 class="sub-t" style="margin-top:22px">Prompt · Dashboard econômico com a API do IBGE</h3>
+    <h3 class="sub-t" style="margin-top:22px">Passo 1 · Prompt do exercício (API do IBGE)</h3>
     <div class="prompt-box">
-      <div class="prompt-tools"><span>Prompt · Dashboard — API do IBGE</span><button class="copy-btn" onclick="copyPrompt('promptIBGE', this)">⧉ Copiar prompt</button></div>
+      <div class="prompt-tools"><span>Prompt 1 · Dashboard — API do IBGE</span><button class="copy-btn" onclick="copyPrompt('promptIBGE', this)">⧉ Copiar prompt</button></div>
       <textarea id="promptIBGE" class="prompt-text" style="min-height:300px" readonly>Crie um artefato que busca dados diretamente da API pública do IBGE sem nenhum conector ou autenticação.
 
 O dashboard deve exibir:
@@ -273,9 +273,35 @@ Use a API de séries temporais: https://servicodados.ibge.gov.br/api/v3/agregado
 
 Os dados devem ser buscados automaticamente toda vez que o artefato for aberto. Visual profissional com fundo escuro.</textarea>
     </div>
-    <!-- REVISAR: testar este prompt antes da aula. A documentação atual diz que a página publicada não faz chamadas diretas a outros sites; se o painel abrir vazio, use o plano B abaixo. -->
-    <div class="attention-box" style="margin-top:14px"><strong class="t">Se o painel abrir sem dados</strong><p>Algumas versões do artefato não deixam a própria página consultar sites externos. Nesse caso, envie: <em>"A página não consegue buscar os dados sozinha. Busque os dados da API agora e monte o painel com eles."</em> O painel passa a mostrar os números do momento, e você pede ao Claude para atualizar quando quiser.</p></div>
-    <div class="info-box" style="margin-top:14px"><div class="ico">🇧🇷</div><p><strong>Por que o IBGE é um ótimo exemplo.</strong> É uma API brasileira, oficial, gratuita e sem cadastro. Os dados são conhecidos do público (inflação, IPCA), e o resultado é útil na hora: um painel que qualquer analista quer ter por perto.</p></div>
+    <div class="attention-box" style="margin-top:14px"><strong class="t">Esse painel pode abrir com erro</strong><p>O artefato publicado no Claude não consegue buscar dados de outros sites, e a API de séries do IBGE costuma bloquear chamadas feitas direto pelo navegador (aparece "Failed to fetch"). Se o painel abrir com erro ou sem dados, siga para o Passo 2.</p></div>
+    <h3 class="sub-t" style="margin-top:22px">Passo 2 · Prompt atualizado (arquivo HTML com dados do Banco Central)</h3>
+    <p style="font-size:.86rem;color:var(--muted);line-height:1.7;margin-bottom:10px">Este prompt resolve o erro: entrega um arquivo .html para abrir no navegador e troca a fonte para a API do Banco Central, que traz os mesmos números oficiais do IPCA e acrescenta o INPC.</p>
+    <div class="prompt-box">
+      <div class="prompt-tools"><span>Prompt 2 · Dashboard IPCA e INPC — Banco Central</span><button class="copy-btn" onclick="copyPrompt('promptBCB', this)">⧉ Copiar prompt</button></div>
+      <textarea id="promptBCB" class="prompt-text" style="min-height:420px" readonly>CONTEXTO:
+Quero um Dashboard de inflação (IPCA e INPC) para abrir direto no navegador. Um artefato publicado no Claude não consegue buscar dados de outros sites, e a API de agregados do IBGE (servicodados.ibge.gov.br) costuma ser bloqueada por CORS quando chamada pelo navegador. Por isso, a entrega deve ser um arquivo .html, e não um artefato.
+
+OBJETIVO:
+Criar um arquivo HTML único e autocontido, sem conector, sem autenticação e sem backend, que busque os dados sozinho toda vez que for aberto e mostre:
+1. Gráfico de linha com a variação mensal do IPCA e do INPC dos últimos 12 meses, com os pontos acima de 0,5% em vermelho
+2. KPIs no topo, uma seção para cada índice: valor do mês mais recente, comparativo em p.p. com o mês anterior e média dos últimos 12 meses
+3. Tabela com os 12 meses (mês e ano por extenso), com IPCA e INPC lado a lado, destacando em vermelho os meses acima de 0,5% e com um selo de status por linha
+
+DIREÇÃO:
+- Fonte dos dados: API pública do Banco Central (SGS), que traz os mesmos números oficiais do IBGE.
+  - IPCA, variação mensal: https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados/ultimos/12?formato=json
+  - INPC, variação mensal: https://api.bcb.gov.br/dados/serie/bcdata.sgs.188/dados/ultimos/12?formato=json
+- Não usar a API de agregados do IBGE.
+- Buscar os dados automaticamente ao abrir o arquivo, sem botão de carregar. Tentar a chamada direta primeiro e, se falhar, tentar por proxy público (allorigins.win e corsproxy.io) antes de mostrar o erro.
+- Mostrar um estado de carregamento e, em caso de falha, uma mensagem clara com o motivo e o botão "Tentar novamente".
+- Carregar o Chart.js com alternativas de CDN (cdnjs, jsdelivr e unpkg). Se nenhuma carregar, os KPIs e a tabela continuam funcionando e o gráfico mostra só um aviso. A falha de uma parte não pode derrubar as outras.
+- Visual: tema escuro profissional, cards de KPI, painéis com bordas sutis, azul para o IPCA, laranja para o INPC, vermelho para alerta e verde para queda. Tipografia limpa.
+- Entregar como arquivo .html para baixar e abrir no navegador (não publicar como artefato).</textarea>
+    </div>
+    <div class="info-box" style="margin-top:14px"><div class="ico">📥</div><p><strong>Como abrir o arquivo.</strong> O Claude entrega um arquivo <code>.html</code>. Baixe, dê dois cliques e ele abre no navegador, buscando os dados na hora. É preciso estar conectado à internet.</p></div>
+    <h3 class="sub-t" style="margin-top:22px">Prefere ver pronto? Baixe a versão da Jessy</h3>
+    <p style="font-size:.86rem;color:var(--muted);line-height:1.7;margin-bottom:6px">É o dashboard que resultou do Prompt 2, com IPCA e INPC lado a lado. Use para comparar com o que o seu Claude gerou.</p>
+    <div class="btn-row"><a class="btn-dl" href="ipca-dashboard.html" download="ipca-dashboard.html">⬇ Baixar dashboard IPCA e INPC (.html)</a></div>
   </div>
 </section>
 

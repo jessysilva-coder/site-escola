@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPCA e INPC — Últimos 12 Meses</title>
+<style>
+  :root{
+    --bg: #0b0e14;
+    --bg-panel: #11151f;
+    --bg-panel-2: #161b27;
+    --border: #232a3a;
+    --text: #e8ebf2;
+    --text-dim: #8992a8;
+    --accent: #4f8cff;
+    --accent-soft: rgba(79,140,255,0.12);
+    --danger: #ff5c6c;
+    --danger-soft: rgba(255,92,108,0.14);
+    --good: #3ddc97;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(79,140,255,0.08), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(61,220,151,0.05), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    padding: 32px 20px 60px;
+  }
+  .wrap{max-width:1040px;margin:0 auto;}
+  header{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:28px;}
+  h1{font-size:22px;margin:0 0 4px;font-weight:600;letter-spacing:.2px;}
+  .subtitle{color:var(--text-dim);font-size:13px;}
+  .badge{
+    font-size:11px;color:var(--text-dim);border:1px solid var(--border);
+    padding:4px 10px;border-radius:999px;background:var(--bg-panel);
+    display:flex;align-items:center;gap:6px;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 8px var(--good);}
+  .dot.loading{background:#ffb84f;box-shadow:0 0 8px #ffb84f;animation:pulse 1.2s infinite;}
+  .dot.error{background:var(--danger);box-shadow:0 0 8px var(--danger);animation:none;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+
+  .kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:14px;}
+  @media (max-width:760px){.kpi-row{grid-template-columns:1fr;}}
+  .section-label{
+    font-size:11.5px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;
+    margin:0 0 10px;display:flex;align-items:center;gap:8px;
+  }
+  .section-label .swatch{width:10px;height:10px;border-radius:3px;}
+  .card{
+    background:linear-gradient(180deg, var(--bg-panel-2), var(--bg-panel));
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:18px 20px;
+  }
+  .kpi-label{font-size:12px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;}
+  .kpi-value{font-size:32px;font-weight:700;line-height:1;}
+  .kpi-sub{margin-top:10px;font-size:13px;color:var(--text-dim);display:flex;align-items:center;gap:6px;}
+  .delta{font-weight:700;padding:2px 8px;border-radius:7px;font-size:12px;}
+  .delta.up{color:var(--danger);background:var(--danger-soft);}
+  .delta.down{color:var(--good);background:rgba(61,220,151,0.14);}
+  .delta.flat{color:var(--text-dim);background:rgba(137,146,168,0.14);}
+
+  .panel{
+    background:var(--bg-panel);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:20px 22px;
+    margin-bottom:22px;
+  }
+  .panel h2{margin:0 0 16px;font-size:14px;font-weight:600;color:var(--text);}
+  .chart-box{position:relative;height:320px;}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  thead th{
+    text-align:left;color:var(--text-dim);font-weight:600;font-size:11.5px;
+    text-transform:uppercase;letter-spacing:.06em;
+    padding:0 12px 10px;border-bottom:1px solid var(--border);
+  }
+  tbody td{padding:11px 12px;border-bottom:1px solid var(--border);}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover td{background:rgba(255,255,255,0.02);}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;}
+  .pill{display:inline-block;padding:2px 9px;border-radius:7px;font-weight:700;font-size:12.5px;}
+  .pill.high{color:var(--danger);background:var(--danger-soft);}
+  .pill.ok{color:var(--good);background:rgba(61,220,151,0.12);}
+
+  .state{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:14px;padding:60px 20px;color:var(--text-dim);text-align:center;
+  }
+  .spinner{
+    width:30px;height:30px;border-radius:50%;
+    border:3px solid var(--border);border-top-color:var(--accent);
+    animation:spin 0.8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .retry-btn{
+    background:var(--accent);color:#fff;border:none;padding:9px 18px;
+    border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;
+  }
+  .retry-btn:hover{filter:brightness(1.1);}
+  footer{margin-top:18px;color:var(--text-dim);font-size:11.5px;text-align:center;}
+  footer a{color:var(--accent);text-decoration:none;}
+  #content{display:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>IPCA e INPC — Índices de Preços ao Consumidor</h1>
+      <div class="subtitle">Variação mensal · últimos 12 meses · fonte: Banco Central do Brasil (séries 433 e 188, IPCA/INPC — IBGE)</div>
+    </div>
+    <div class="badge"><span class="dot loading" id="status-dot"></span><span id="status-text">Carregando dados...</span></div>
+  </header>
+
+  <div id="loading-state" class="state">
+    <div class="spinner"></div>
+    <div>Buscando dados direto da API do Banco Central (IPCA e INPC)...</div>
+  </div>
+
+  <div id="error-state" class="state" style="display:none;">
+    <div style="font-size:28px;">⚠️</div>
+    <div id="error-message">Não foi possível carregar os dados agora.</div>
+    <button class="retry-btn" onclick="loadData()">Tentar novamente</button>
+  </div>
+
+  <div id="content">
+    <div class="section-label"><span class="swatch" style="background:#4f8cff;"></span>IPCA</div>
+    <div class="kpi-row">
+      <div class="card">
+        <div class="kpi-label">Mês mais recente</div>
+        <div class="kpi-value" id="kpi-latest">—</div>
+        <div class="kpi-sub" id="kpi-latest-month">—</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Comparativo com mês anterior</div>
+        <div class="kpi-value" id="kpi-delta">—</div>
+        <div class="kpi-sub"><span id="kpi-delta-badge"></span></div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Média dos últimos 12 meses</div>
+        <div class="kpi-value" id="kpi-avg">—</div>
+        <div class="kpi-sub" id="kpi-avg-sub">—</div>
+      </div>
+    </div>
+
+    <div class="section-label"><span class="swatch" style="background:#ffb84f;"></span>INPC</div>
+    <div class="kpi-row">
+      <div class="card">
+        <div class="kpi-label">Mês mais recente</div>
+        <div class="kpi-value" id="kpi-latest-inpc">—</div>
+        <div class="kpi-sub" id="kpi-latest-month-inpc">—</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Comparativo com mês anterior</div>
+        <div class="kpi-value" id="kpi-delta-inpc">—</div>
+        <div class="kpi-sub"><span id="kpi-delta-badge-inpc"></span></div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Média dos últimos 12 meses</div>
+        <div class="kpi-value" id="kpi-avg-inpc">—</div>
+        <div class="kpi-sub" id="kpi-avg-sub-inpc">—</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Variação mensal (%) — IPCA vs INPC</h2>
+      <div class="chart-box">
+        <canvas id="ipcaChart"></canvas>
+        <div id="chart-fallback-msg" style="display:none;height:100%;align-items:center;justify-content:center;color:var(--text-dim);font-size:13.5px;text-align:center;flex-direction:column;gap:8px;">
+          <div style="font-size:22px;">📈</div>
+          <div>Não foi possível carregar a biblioteca do gráfico (Chart.js). Os KPIs e a tabela abaixo continuam com os dados corretos.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Histórico dos últimos 12 meses</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Mês</th>
+            <th style="text-align:right;">IPCA (%)</th>
+            <th style="text-align:right;">Status</th>
+            <th style="text-align:right;">INPC (%)</th>
+            <th style="text-align:right;">Status</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>Dados obtidos em tempo real da API pública do Banco Central do Brasil (api.bcb.gov.br) · Séries SGS 433 (IPCA) e 188 (INPC) — variação mensal, fonte IBGE · <span id="fetch-time"></span></footer>
+</div>
+
+<script>
+// Banco Central do Brasil — Sistema Gerenciador de Séries Temporais (SGS)
+// Série 433 = IPCA, variação mensal (%). Série 188 = INPC, variação mensal (%).
+// Fonte oficial, pública, sem autenticação.
+const API_URL_IPCA = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados/ultimos/12?formato=json";
+const API_URL_INPC = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.188/dados/ultimos/12?formato=json";
+const THRESHOLD = 0.5;
+let chartInstance = null;
+
+const CHART_JS_SOURCES = [
+  "https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js",
+  "https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js",
+  "https://unpkg.com/chart.js@4.4.4/dist/chart.umd.min.js"
+];
+
+function loadScriptOnce(src){
+  return new Promise((resolve, reject) => {
+    const tag = document.createElement("script");
+    tag.src = src;
+    tag.onload = () => resolve();
+    tag.onerror = () => reject(new Error("Falha ao carregar " + src));
+    document.head.appendChild(tag);
+  });
+}
+
+async function ensureChartLib(){
+  if (typeof Chart !== "undefined") return;
+  let lastError = null;
+  for (const src of CHART_JS_SOURCES) {
+    try {
+      await loadScriptOnce(src);
+      if (typeof Chart !== "undefined") return;
+    } catch (e) {
+      lastError = e;
+    }
+  }
+  throw lastError || new Error("Chart.js não pôde ser carregado de nenhuma fonte.");
+}
+
+const MONTH_NAMES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const MONTH_NAMES_LONG = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+
+// A BCB retorna "data" como "dd/MM/yyyy" (sempre dia 01, representando o mês de referência).
+function parseBcbDate(dataStr){
+  const [, mm, yyyy] = dataStr.split("/");
+  return { year: yyyy, month: parseInt(mm, 10) - 1 };
+}
+
+function formatPeriod(dataStr){
+  const { year, month } = parseBcbDate(dataStr);
+  return MONTH_NAMES[month] + "/" + year.slice(2);
+}
+
+function formatPeriodLong(dataStr){
+  const { year, month } = parseBcbDate(dataStr);
+  return MONTH_NAMES_LONG[month] + " de " + year;
+}
+
+function setStatus(mode, text){
+  const dot = document.getElementById("status-dot");
+  const label = document.getElementById("status-text");
+  dot.className = "dot" + (mode ? " " + mode : "");
+  label.textContent = text;
+}
+
+function showState(state){
+  document.getElementById("loading-state").style.display = state === "loading" ? "flex" : "none";
+  document.getElementById("error-state").style.display = state === "error" ? "flex" : "none";
+  document.getElementById("content").style.display = state === "content" ? "block" : "none";
+}
+
+// Estratégias de busca, na ordem: direta primeiro; se o navegador bloquear
+// por CORS ("Failed to fetch"), cai automaticamente para um proxy CORS público.
+function buildFetchStrategies(url){
+  return [
+    { label: "direta (BCB)", url: url },
+    { label: "via proxy (allorigins)", url: "https://api.allorigins.win/raw?url=" + encodeURIComponent(url) },
+    { label: "via proxy (corsproxy.io)", url: "https://corsproxy.io/?url=" + encodeURIComponent(url) }
+  ];
+}
+
+async function fetchWithFallback(url, seriesLabel){
+  let lastError = null;
+  for (const strategy of buildFetchStrategies(url)) {
+    try {
+      setStatus("loading", "Buscando " + seriesLabel + " (" + strategy.label + ")...");
+      const res = await fetch(strategy.url, { cache: "no-store" });
+      if (!res.ok) { lastError = new Error("status " + res.status + " (" + strategy.label + ")"); continue; }
+      const json = await res.json();
+      return json;
+    } catch (e) {
+      lastError = e;
+      continue;
+    }
+  }
+  throw lastError || new Error("Todas as tentativas de busca falharam para " + seriesLabel + ".");
+}
+
+async function fetchSeriesData(url, seriesLabel){
+  const json = await fetchWithFallback(url, seriesLabel);
+  if (!Array.isArray(json) || json.length === 0 || !json[0].data || json[0].valor === undefined) {
+    throw new Error("Formato de resposta inesperado da API do Banco Central (" + seriesLabel + ").");
+  }
+  const valid = json.filter(d => d && d.data && d.valor !== null && d.valor !== undefined && d.valor !== "");
+  if (valid.length === 0) throw new Error("Nenhum dado válido retornado pela API do Banco Central (" + seriesLabel + ").");
+
+  const periods = valid.slice(-12).map(d => d.data);
+  const values = valid.slice(-12).map(d => parseFloat(String(d.valor).replace(",", ".")));
+  return { periods, values };
+}
+
+async function loadData(){
+  showState("loading");
+  setStatus("loading", "Carregando dados...");
+
+  try {
+    const [ipca, inpc] = await Promise.all([
+      fetchSeriesData(API_URL_IPCA, "IPCA"),
+      fetchSeriesData(API_URL_INPC, "INPC")
+    ]);
+
+    const labels = ipca.periods.map(formatPeriod);
+
+    // Alinha o INPC pelas mesmas datas do IPCA (por segurança, caso as séries
+    // não estejam perfeitamente sincronizadas mês a mês).
+    const inpcByDate = {};
+    inpc.periods.forEach((p, i) => { inpcByDate[p] = inpc.values[i]; });
+    const inpcAligned = ipca.periods.map(p => inpcByDate.hasOwnProperty(p) ? inpcByDate[p] : null);
+
+    renderKPIs(ipca.periods, ipca.values, "");
+    renderKPIs(inpc.periods, inpc.values, "-inpc");
+    renderTable(ipca.periods, ipca.values, inpcAligned);
+
+    document.getElementById("fetch-time").textContent = "atualizado em " + new Date().toLocaleString("pt-BR");
+    showState("content");
+
+    try {
+      await ensureChartLib();
+      document.getElementById("chart-fallback-msg").style.display = "none";
+      document.getElementById("ipcaChart").style.display = "block";
+      renderChart(labels, ipca.values, inpcAligned);
+      setStatus("", "Dados atualizados");
+    } catch (chartErr) {
+      console.error("Chart.js indisponível:", chartErr);
+      document.getElementById("ipcaChart").style.display = "none";
+      document.getElementById("chart-fallback-msg").style.display = "flex";
+      setStatus("", "Dados atualizados (gráfico indisponível)");
+    }
+
+  } catch (err) {
+    console.error(err);
+    document.getElementById("error-message").textContent =
+      "Não foi possível carregar os dados agora, mesmo com as tentativas de contorno (" +
+      (err && err.message ? err.message : "erro desconhecido") +
+      "). Verifique sua conexão com a internet e tente novamente.";
+    setStatus("error", "Falha ao carregar");
+    showState("error");
+  }
+}
+
+function renderKPIs(periods, values, idSuffix){
+  const n = values.length;
+  const latest = values[n - 1];
+  const prev = n > 1 ? values[n - 2] : null;
+
+  document.getElementById("kpi-latest" + idSuffix).textContent = latest.toFixed(2).replace(".", ",") + "%";
+  document.getElementById("kpi-latest-month" + idSuffix).textContent = formatPeriodLong(periods[n - 1]);
+
+  const deltaEl = document.getElementById("kpi-delta" + idSuffix);
+  const badgeEl = document.getElementById("kpi-delta-badge" + idSuffix);
+  if (prev !== null) {
+    const diff = latest - prev;
+    const sign = diff > 0 ? "+" : "";
+    deltaEl.textContent = sign + diff.toFixed(2).replace(".", ",") + " p.p.";
+    const badge = document.createElement("span");
+    badge.className = "delta " + (diff > 0.001 ? "up" : diff < -0.001 ? "down" : "flat");
+    badge.textContent = (diff > 0.001 ? "▲ alta" : diff < -0.001 ? "▼ queda" : "● estável") +
+      " vs " + formatPeriodLong(periods[n - 2]);
+    badgeEl.innerHTML = "";
+    badgeEl.appendChild(badge);
+  } else {
+    deltaEl.textContent = "—";
+    badgeEl.textContent = "sem mês anterior disponível";
+  }
+
+  const avg = values.reduce((a, b) => a + b, 0) / n;
+  document.getElementById("kpi-avg" + idSuffix).textContent = avg.toFixed(2).replace(".", ",") + "%";
+  const above = values.filter(v => v > THRESHOLD).length;
+  document.getElementById("kpi-avg-sub" + idSuffix).textContent = above + " de " + n + " meses acima de " + THRESHOLD.toString().replace(".", ",") + "%";
+}
+
+function renderChart(labels, ipcaValues, inpcValues){
+  const ctx = document.getElementById("ipcaChart").getContext("2d");
+  if (chartInstance) chartInstance.destroy();
+
+  const ipcaPointColors = ipcaValues.map(v => v > THRESHOLD ? "#ff5c6c" : "#4f8cff");
+  const inpcPointColors = inpcValues.map(v => v !== null && v > THRESHOLD ? "#ff5c6c" : "#ffb84f");
+
+  chartInstance = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          label: "IPCA (%)",
+          data: ipcaValues,
+          borderColor: "#4f8cff",
+          backgroundColor: "rgba(79,140,255,0.10)",
+          pointBackgroundColor: ipcaPointColors,
+          pointBorderColor: ipcaPointColors,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          tension: 0.35,
+          fill: true,
+          borderWidth: 2.5
+        },
+        {
+          label: "INPC (%)",
+          data: inpcValues,
+          borderColor: "#ffb84f",
+          backgroundColor: "rgba(255,184,79,0.08)",
+          pointBackgroundColor: inpcPointColors,
+          pointBorderColor: inpcPointColors,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          tension: 0.35,
+          fill: true,
+          borderWidth: 2.5,
+          spanGaps: true
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: {
+          display: true,
+          position: "top",
+          align: "end",
+          labels: { color: "#8992a8", boxWidth: 12, font: { size: 12 } }
+        },
+        tooltip: {
+          backgroundColor: "#161b27",
+          borderColor: "#232a3a",
+          borderWidth: 1,
+          titleColor: "#e8ebf2",
+          bodyColor: "#e8ebf2",
+          padding: 10,
+          callbacks: {
+            label: function(ctx){
+              return ctx.dataset.label + ": " + ctx.parsed.y.toFixed(2).replace(".", ",") + "%";
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: "#1b2130" },
+          ticks: { color: "#8992a8", font: { size: 11.5 } }
+        },
+        y: {
+          grid: { color: "#1b2130" },
+          ticks: {
+            color: "#8992a8",
+            font: { size: 11.5 },
+            callback: function(v){ return v.toFixed(1).replace(".", ",") + "%"; }
+          }
+        }
+      }
+    }
+  });
+}
+
+function renderTable(periods, ipcaValues, inpcValues){
+  const tbody = document.getElementById("table-body");
+  tbody.innerHTML = "";
+  for (let i = periods.length - 1; i >= 0; i--) {
+    const vIpca = ipcaValues[i];
+    const vInpc = inpcValues[i];
+    const isHighIpca = vIpca > THRESHOLD;
+    const inpcAvailable = vInpc !== null && vInpc !== undefined;
+    const isHighInpc = inpcAvailable && vInpc > THRESHOLD;
+
+    const tr = document.createElement("tr");
+    tr.innerHTML =
+      "<td>" + formatPeriodLong(periods[i]).replace(/^./, c => c.toUpperCase()) + "</td>" +
+      "<td class=\"num\" style=\"" + (isHighIpca ? "color:#ff5c6c;" : "") + "\">" + vIpca.toFixed(2).replace(".", ",") + "%</td>" +
+      "<td style=\"text-align:right;\"><span class=\"pill " + (isHighIpca ? "high" : "ok") + "\">" + (isHighIpca ? "Acima de 0,5%" : "Dentro da meta") + "</span></td>" +
+      "<td class=\"num\" style=\"" + (isHighInpc ? "color:#ff5c6c;" : "") + "\">" + (inpcAvailable ? vInpc.toFixed(2).replace(".", ",") + "%" : "—") + "</td>" +
+      "<td style=\"text-align:right;\">" + (inpcAvailable ? "<span class=\"pill " + (isHighInpc ? "high" : "ok") + "\">" + (isHighInpc ? "Acima de 0,5%" : "Dentro da meta") + "</span>" : "—") + "</td>";
+    tbody.appendChild(tr);
+  }
+}
+
+loadData();
+</script>
+</body>
+</html>
